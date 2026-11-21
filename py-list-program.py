@@ -81,6 +81,7 @@
 #   8 May 26  0.7 (0034)   - Markdown removed from the help text - MT
 #   9 May 26               - Use dictionaries instead of lists to allow the
 #                            lookup tables to be sparsely populated - MT
+#  20 Nov 26      (0036)   - Noticed a missing comma in help text - MT
 #
 #  To Do                   - Remove empty entries from lookup tables.
 #                          - Add lookup tables for HP10C, HP11C, and HP38C.
@@ -89,7 +90,7 @@
 
 import sys, os
 
-VERSION = "0.7.0035"
+VERSION = "0.7.0036"
 
 def _about():
   _path = os.path.basename(sys.argv[0])
@@ -102,7 +103,7 @@ def _about():
     "  -t, --text               use plain text\n" +
     "  -u, --unicode            display listing using unicode characters\n" +
     "      --all                list all program steps\n" +
-    "      --model <model>      model name (25c, 33c 67 etc)\n" +
+    "      --model <model>      model name (25c, 33c, 67 etc)\n" +
     "      --steps <nn>         number of steps to display\n" +
     "      --help               display this help and exit\n" +
     "      --version            output version information and exit\n\n")
