@@ -47,6 +47,10 @@ MacOS, VMS, Solaris and Tru64 Unix.
 
 Details of the latest/important changes.
 
+24 Nov 26
+
+   - Added ability to load program listings for the HP25C and HP33C.
+
 20 Mar 26  (0.26.0251)
 
    - Keyboard handler rewritten.
@@ -105,7 +109,7 @@ Details of the latest/important changes.
 
    - Finally managed to get the HP10 working!!
      Note that there is no graphical display for the printer, the output is
-     to `stdout` on the comsole.  This allows the output from the printer  to
+     to `stdout` on the console.  This allows the output from the printer  to
      be redirected to a file if required.
 
 07 Jul 25
