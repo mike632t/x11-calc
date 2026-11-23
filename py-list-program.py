@@ -78,6 +78,8 @@
 #  17 Nov 25               - Fixed issue with Python 3 - MT
 #  20 Nov 25               - Fixed spelling of 'substitutions' and included
 #                            some additional unicode mnemonics - MT
+#  24 Nov 26               - Fixed a couple of mnemonics - MT
+
 #
 #  To Do                   - Add lookup tables for HP10C, HP11C, and HP38C.
 #                          - Add support for HP15C.
@@ -533,7 +535,7 @@ _text =  { # Mnemonics
       "g 10^x   ", "g ->P    ", "         ", "         ", "         ", "         ", "         ", "         ",
       "0        ", "1        ", "2        ", "3         ","4        ", "5        ", "6        ", "7        ",
       "8        ", "9        ", "         ", "         ", "         ", "         ", "         ", "         ",
-      "f X<Y    ", "f X>=Y?  ","f X!=Y?   ", "f X=Y?   ", "f LASTx  ", "f PAUSE  ", "         ", "         ",
+      "f X<Y?   ", "f X>=Y?  ","f X!=Y?   ", "f X=Y?   ", "f LASTx  ", "f PAUSE  ", "         ", "         ",
       "f CLR REG", "f CLR STK", "f x~     ", "f s       ","f E-     ", "         ", "         ", "         ",
       "g X<0?   ", "g X>=0?  ", "g X!=0?  ", "g X=0?   ", "g Pi     ", "g NOP    ", "         ", "g DEG    ",
       "g RAD    ", "g GRD    ", "g %      ", "g 1/x    ", "         ", "         ", "         ", "         ",
@@ -613,7 +615,7 @@ _text =  { # Mnemonics
       "h LBL 8  ", "h LBL 9  ", "h LBL A  ", "h LBL B  ", "h LASTx  ", "g GRD    ", "g ISG    ", "0        ",
       "f SOLVE 0", "f SOLVE 1", "f SOLVE 2", "f SOLVE 3", "f SOLVE A", "f SOLVE B", "f CLR REG", "f CLR E  ",
       "h SF 0   ", "h SF 1   ", "h SF 2   ", "h SF 3   ", "h x!     ", "g e^X    ", "f LN     ", "1        ",
-      "f INTER 0", "f INTER 1", "f INTER 2", "f INTER 3", "f INTER A", "f INTER B", "<Rsvd>   ", "h RTN    ",
+      "f INTER 0", "f INTER 1", "f INTER 2", "f INTER 3", "f INTER A", "f INTER B", "         ", "h RTN    ",
       "h CF 0   ", "h CF 1   ", "h CF 2   ", "h CF 3   ", "h 1/x    ", "g 10^x   ", "f LOG    ", "2        ",
       "f ENG 0  ", "f ENG 1  ", "f ENG 2  ", "f ENG 3  ", "f ENG 4  ", "f ENG 5  ", "f ENG 6  ", "f ENG 7  ",
       "h F? 0   ", "h F? 1   ", "h F? 2   ", "h F? 3   ", "h y^X    ", "g x^2    ", "f SQRT   ", "3        ",
