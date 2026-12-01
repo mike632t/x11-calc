@@ -50,14 +50,16 @@
 #                            and added UTF-8 encoding header - MT
 #                          - Fixed HP25C key codes - MT
 #                          - Program size saved correctly for HP34C - MT
+#             0.5          - Added support for HP67 - MT
+#                 (0014)   - Now saves programs as '.dat' files - MT
 #
-#  To Do                   - Change output file type from '.prg' to '.dat'.
+#  To Do                   -
 #
 
 import sys, os, io
 import re
 
-VERSION = "0.4.0011"
+VERSION = "0.5.0014"
 
 def _about():
   _path = os.path.basename(sys.argv[0])
@@ -96,7 +98,7 @@ _config = {
   "29c"  : {"start" :  0xdf, "size" :  98, "reverse" :  True, "separator" : "" },
   "33c"  : {"start" :  0x3f, "size" :  49, "reverse" : False, "separator" : "-"  },
   "34c"  : {"start" :  0x07, "size" : 210, "reverse" :  True, "separator" : "-"  },
-# "67"   : {"start" :  0x6f, "size" : 224, "reverse" :  True, "separator" : " " },
+  "67"   : {"start" :  0x6f, "size" : 224, "reverse" :  True, "separator" : " " },
 # "12c"  : {"start" : 0x6d6, "size" :  99, "reverse" :  True, "separator" : "-" },
   ""       : {}
 }
@@ -764,13 +766,22 @@ def _init(_model):
       _memory[0xed + (_reg * 7)] = 0x21 + _reg
     for _reg in range(16):  # Initialize stack/system register tags (lines 49-64)
       _memory[0x156 + (_reg * 7)] = 0x30 + _reg
+#  elif _model == "67":
+#     _memory = bytearray(448)  # 64 registers x 7 bytes = 448 bytes (896 nibbles)
+#     _memory[0x1b5:0x1b9] = bytearray([0x12, 0x22, 0x00, 0x01])  # Initialize status flags
+#     _memory[0x1b9:0x1c0] = bytearray([0x40, 0x90, 0x26, 0x20, 0x00, 0xf0, 0x2f])  # Initialize display & PC
+  elif _model == "67":
+    _memory = bytearray(448)  # 64 registers x 7 bytes = 448 bytes (896 nibbles)
+    _memory[0x1b5:0x1b9] = bytearray([0x12, 0x22, 0x00, 0x01])  # Initialize status flags
+    _memory[0x1b9:0x1c0] = bytearray([0x40, 0x90, 0x26, 0x2f, 0x00, 0xf0, 0x2f])  # Initialize display and reset program counter
+
   else:
     _unsupported(_model)
   return _memory
 
 
 def _assemble(_path, _model=None):
-  # Assemble a program listing (.lis) into an x11-calc data file (.prg)
+  # Assemble a program listing (.lis) into an x11-calc data file (.dat)
 
   _model  = _detect_model(_path, _model)
   _offset  = _config[_model]["start"]
@@ -809,14 +820,15 @@ def _assemble(_path, _model=None):
       _memory[_offset + _index] = _opcode
     elif _reverse:
       if _model == "34c":
-        _memory[_offset + _size - _step] = _opcode
+       _memory[_offset + _size - _step] = _opcode
       else:
-        _memory[_offset + _size - (_step - 1)] = _opcode
+       _memory[_offset + _size - (_step - 1)] = _opcode
+
     else:
       _memory[_offset + (_step - 1)] = _opcode
 
   _base, _ext = os.path.splitext(_path)
-  _output  = _base + ".prg"
+  _output  = _base + ".dat"
   _nibbles = []
   for _byte in _memory:  # Format nibbles as comma-separated hex values (14 nibbles per register line)
     _nibbles.append("%02x" % ((_byte >> 4) & 0x0f))
@@ -826,7 +838,12 @@ def _assemble(_path, _model=None):
     _registers = len(_nibbles) // 14
     for _reg in range(_registers):  # Write each register contents
       _out.write(",".join(_nibbles[_reg * 14 : (_reg + 1) * 14]) + ",\n")
-
+    if _model == "67":  # Save default card state
+#      _out.write("00,\n")  # Blank card indicates program is loaded
+       _out.write("00,#0xF0F0F0,#0x2E312E,#0xF5A434,\n")  # Populated blank card
+       _out.write("' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',\n")
+#       _out.write("00,#0x2E312E,#0xF0F0F0,#0xF5A434,\n")  # Preprogrammed  card (with place holders for the details)
+#       _out.write("'Program Name','A','B','C','D','E','a','b','c','d','e',' ',\n")
   sys.stdout.write("Read %d program steps\n" % (len(_program)))
   sys.stdout.write("Created '%s'\n" % (_output))
   return _output
