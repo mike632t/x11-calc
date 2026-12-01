@@ -38,6 +38,8 @@
 #  20 Dec 25            - Updated window manager list to include xfwm4 - MT
 #  16 Jan 26            - If cinnamon is running then the window manager is
 #                         muffin - MT
+#  01 Dec 26            - Fixed syntax error in kernel display caused by an
+#                         extra couple of backticks - MT
 #
 
 #
@@ -166,7 +168,7 @@ echo "Operating System: $_system"
 echo ""
 
 if [ -n "$_kernel" ] && [ -n "$_arch" ]; then
-   echo "Kernel: `lower $_kernel` ($_arch)``"
+   echo "Kernel: `lower $_kernel` ($_arch)"
    echo ""
 fi
 
