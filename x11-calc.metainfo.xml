@@ -54,6 +54,11 @@
   </screenshots>
 
   <releases>
+  <release version="0.26.0252" date="2026-12-02">
+    <description>
+      <p>Fixed a bug in launcher script</p>
+    </description>
+  </release>
   <release version="0.26.0251" date="2026-03-20">
     <description>
       <p>Improvements to the user interface to allow users to resize the window and copy contents of the display using Ctrl-C</p>
