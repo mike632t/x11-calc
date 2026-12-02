@@ -73,6 +73,7 @@
 #                      in /usr/share/x11-calc/prg if it exists - macmpi/MT
 #  24 Oct 25         - Checks for broken symbolic links - MT
 #  25 Oct 25         - Tidied up comments - MT
+#  02 Dec 25         - Fixed bug introduced by changes to zenity - MT
 #
 
 SUCCESS=0
@@ -196,15 +197,13 @@ _config (){
    case $? in
       0)
          _tmpfile="$(mktemp)"
-         if [ "$DROPDOWN" ]  # The separator used by different forms is different!
-         then
-            sed "s|^MODEL=.*|MODEL=\"${_selection%|*}\"|" "$_configfile" > $_tmpfile
-            sed "s|^OPTIONS=.*|OPTIONS=\"${_selection#*|}\"|" $_tmpfile > "$_configfile"
-         else
-            sed "s|^MODEL=.*|MODEL=\"${_selection%,|*}\"|" "$_configfile" > $_tmpfile
-            sed "s|^OPTIONS=.*|OPTIONS=\"${_selection#*,|}\"|" $_tmpfile > "$_configfile"
-         fi
-         rm -f $_tmpfile
+         _model="${_selection%%|*}"
+         _model="${_model%,}"
+         _options="${_selection#*|}"
+         grep -vE '^(MODEL|OPTIONS)=' "$_configfile" > "$_tmpfile"
+         printf 'MODEL="%s"\nOPTIONS="%s"\n' "$_model" "$_options" >> "$_tmpfile"
+         cat "$_tmpfile" > "$_configfile"
+         rm -f "$_tmpfile"
          ;;
       1)
          exit 0 # User pressed cancel so just quit - don't attempt to launch the emulator
