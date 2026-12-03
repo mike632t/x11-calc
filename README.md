@@ -394,13 +394,13 @@ can be obtained from the 'legacy' branch.
 
    - Debian 13 (Trixie), gcc 14.2.0 | clang 19.1.7 | tcc 0.9.27, x86_64  (0.24.0234)
 
-   - Debian 12 (Bookworm), gcc 12.2.0 | clang 14.0.6 | tcc 0.9.27, x86_64 + arm64  (0.24.0234)
+   - Debian 12 (Bookworm), gcc 12.2.0 | clang 14.0.6 | tcc 0.9.27, x86_64 + arm64  (0.26.0252)
 
    - Debian 11 (Bullseye), gcc 10.2.1 | clang 11.0.1-2, i686 + x86_64  (0.19.0195)
 
    - Debian 10 (Buster), gcc 8.3.0, arm  (0.16.0172)
 
-   - Debian 10 (Buster), gcc 8.3.0 | clang 7.0.1 | tcc 0.9.27, x86_64  (0.23.0226)
+   - Debian 10 (Buster), gcc 8.3.0 | clang 7.0.1 | tcc 0.9.27, x86_64  (0.26.0252)
 
    - Debian 9 (Stretch), gcc 6.3.0 | clang 3.8.1 | tcc 0.9.27, armv7l  (0.24.0234)
 
@@ -437,6 +437,10 @@ can be obtained from the 'legacy' branch.
    - Mint 22.3, gcc 13.3.0 | clang 18.1.3 | tcc 0.9.27, x86_64  (0.25.0243)
 
    - NetBSD 9.2, gcc 7.5.0 | clang 16.0.6, x86  (0.19.0195)
+
+   - Pop!OS 24.04, gcc 13.3.0 | clang 18.1.3 | tcc 0.9.27, x86_64 (0.26.0252)
+
+   - Pop!OS 26.04, gcc 15.2.0 | clang 21.1.8 | tcc 0.9.27, x86_64 (0.26.0252)
 
    - SunOS 5.10, gcc 3.4.3, x86  (0.23.0226)
 
