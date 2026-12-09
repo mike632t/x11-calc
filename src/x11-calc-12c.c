@@ -29,6 +29,7 @@
  * 22 Apr 24         - Removed duplicate definition - MT
  * 29 Oct 25         - Updated labels to add alignment and attribute - MT
  * 18 Jan 26         - Updated firmware to use the original ROMs - MT
+ * 06 Dec 26         - Updated key label (dDAYS -> dDYS) - MT
  *
  */
 
@@ -113,7 +114,7 @@ void v_init_buttons(struct obutton *h_button[])
    i_left += (KEY_WIDTH + KEY_GAP);
    h_button[i_count++] = h_button_create(00200, 000, "%", "DB", "", "INTG", h_normal_font, h_alternate_font, h_alternate_font, i_left, i_top, KEY_WIDTH, KEY_HEIGHT, False, False, BLACK, YELLOW, MID_BLUE, BLACK);
    i_left += (KEY_WIDTH + KEY_GAP);
-   h_button[i_count++] = h_button_create(00207, 'e', "EEX", "", "", "dDAYS", h_normal_font, h_small_font, h_alternate_font, i_left, i_top, KEY_WIDTH, KEY_HEIGHT, False, False, BLACK, YELLOW, MID_BLUE, BLACK);
+   h_button[i_count++] = h_button_create(00207, 'e', "EEX", "", "", "dDYS", h_normal_font, h_small_font, h_alternate_font, i_left, i_top, KEY_WIDTH, KEY_HEIGHT, False, False, BLACK, YELLOW, MID_BLUE, BLACK);
    i_left += (KEY_WIDTH + KEY_GAP);
    h_button[i_count++] = h_button_create(00307, '4', "4", "", "", "D.MY", h_normal_font, h_small_font, h_alternate_font, i_left, i_top, KEY_WIDTH, KEY_HEIGHT, False, False, BLACK, YELLOW, MID_BLUE, BLACK);
    i_left += (KEY_WIDTH + KEY_GAP);
