@@ -91,7 +91,8 @@ struct olabel *h_label_create(int i_index, char* s_text, XFontStruct *h_font,
 {
    struct olabel *h_label;  /* Pointer to label */
 
-   if ((h_label = malloc (sizeof(*h_label)))==NULL) v_error(errno, h_err_memmory_alloc, __FILE__, __LINE__);  /* Attempt to allocate memory for a label */
+   if ((h_label = malloc (sizeof(*h_label)))==NULL)  /* Attempt to allocate memory for a label */
+      v_error(errno, h_err_memmory_alloc, __FILE__, __LINE__);
 
    h_label->index = i_index;
    h_label->text = s_text;
@@ -132,7 +133,7 @@ int i_label_draw(Display *h_display, int x_application_window, int i_screen, str
    if (h_label != NULL)
    {
       XSetFont(h_display, DefaultGC(h_display, i_screen), h_label->font->fid);  /* Set the text font */
-      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_label->background); /* Always fill in label background - 'hides' labels when disabled */
+      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_label->background);  /* Always fill in label background - 'hides' labels when disabled */
       XFillRectangle(h_display, x_application_window, DefaultGC(h_display, i_screen),
          h_label->position.x, h_label->position.y , h_label->position.width, h_label->position.height);
       if ((h_label->state) && (h_label->text))  /* Only draw text if enabled and not blank */

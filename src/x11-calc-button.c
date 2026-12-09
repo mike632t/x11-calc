@@ -106,6 +106,7 @@ struct obutton *h_button_key_pressed(struct obutton *h_button, char c_key){
    }
    return(NULL);
 }
+
 /* button_pressed (button, x, y) */
 
 struct obutton *h_button_pressed(struct obutton *h_button, int i_xpos, int i_ypos){
@@ -139,10 +140,10 @@ struct obutton *h_button_create(int i_index, char c_key,
    unsigned int i_colour, unsigned int i_function_colour,
    unsigned int i_shifted_colour, unsigned int i_label_colour) {
 
-   struct obutton *h_button; /* Ponter to button. */
+   struct obutton *h_button;  /* Ponter to button. */
 
-   /* Attempt to allocate memory for a button. */
-   if ((h_button = malloc (sizeof(*h_button)))==NULL) v_error(errno, h_err_memmory_alloc, __FILE__, __LINE__);
+   if ((h_button = malloc (sizeof(*h_button)))==NULL)  /* Attempt to allocate memory for a button. */
+      v_error(errno, h_err_memmory_alloc, __FILE__, __LINE__);
 
    h_button->index = i_index;
    h_button->key = c_key;
@@ -159,7 +160,7 @@ struct obutton *h_button_create(int i_index, char c_key,
    h_button->button_position.width = i_width;
    h_button->button_position.height = i_height;
 
-   h_button->button_geometry = h_button->button_position; /* Save position */
+   h_button->button_geometry = h_button->button_position;  /* Save position */
 
    h_button->state = i_state;
    h_button->style = i_style;
@@ -187,7 +188,6 @@ int i_button_resize(struct obutton *h_button, float f_scale)
    return 0;
 }
 
-
 /* button_draw (display, window, screen, button) */
 
 int i_button_draw(Display *h_display, int x_application_window, int i_screen, struct obutton *h_button) {
@@ -198,43 +198,45 @@ int i_button_draw(Display *h_display, int x_application_window, int i_screen, st
    if (h_button != NULL) {
 
       /* Draw the button background on the window. */
-      XSetForeground(h_display, DefaultGC(h_display, i_screen), DARK_TEXT); /* Set button background colour - as foreground colour! */
+      XSetForeground(h_display, DefaultGC(h_display, i_screen), DARK_TEXT);  /* Set button background colour - as foreground colour! */
       i_upper = h_button->button_position.y;
       i_lower = h_button->button_position.y + h_button->button_position.height - 2;
       i_indent = h_button->button_position.x + 1;
       i_extent = h_button->button_position.x + h_button->button_position.width - 2;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , h_button->button_position.y , i_extent, h_button->button_position.y); /* Top of background */
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower); /* Bottom of background */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , h_button->button_position.y , i_extent, h_button->button_position.y);  /* Top of background */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower);  /* Bottom of background */
       i_upper++;
-      XFillRectangle(h_display, x_application_window, DefaultGC(h_display, i_screen), h_button->button_position.x, i_upper , h_button->button_position.width, h_button->button_position.height - 3); /* Fill in background */
+      XFillRectangle(h_display, x_application_window, DefaultGC(h_display, i_screen), h_button->button_position.x, i_upper , h_button->button_position.width, h_button->button_position.height - 3);  /* Fill in background */
       i_indent = i_indent + 2;
       i_extent = i_extent - 2;
       i_lower++;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower); /* Extend bottom of background to make it look more curved */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower);  /* Extend bottom of background to make it look more curved */
 
       /* Draw the button face on the background.  */
-      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->colour); /* Set the foreground colour. */
+      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->colour);  /* Set the foreground colour. */
       i_lower = i_lower - 3;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower); /* Bottom of button */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower, i_extent, i_lower);  /* Bottom of button */
       i_upper = i_upper + 2;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_upper, i_extent, i_upper); /* Top edge of button */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_upper, i_extent, i_upper);  /* Top edge of button */
       i_indent--; i_extent++; i_upper++; i_lower--;
-      XFillRectangle(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper, h_button->button_position.width - 4, h_button->button_position.height - 8 ); /* Fill in button face */
+      XFillRectangle(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper, h_button->button_position.width - 4, h_button->button_position.height - 8 );  /* Fill in button face */
       i_lower = i_lower + 2;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent + 3, i_lower, i_extent -3 , i_lower); /* Extra padding at bottom of button intended to make it look more curved */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent + 3, i_lower, i_extent -3 , i_lower);  /* Extra padding at bottom of button intended to make it look more curved */
 
       /* Select appropriate colour for high-light (or low-light) depending on button state. */
-      if ((h_button->state)) { /* Set the foreground colour to darker tint of the base colour. */
+      if ((h_button->state))  /* Set the foreground colour to darker tint of the base colour. */
+      {
          if (((h_button->colour & 0xff) + (h_button->colour >> 8 & 0xff) + (h_button->colour >> 16 & 0xff)) > 384)
             XSetForeground(h_display, DefaultGC(h_display, i_screen), i_shade(h_button->colour));
       }
       else  /* Set the foreground colour to lighter tint of the base colour. */
          XSetForeground(h_display, DefaultGC(h_display, i_screen), i_tint(h_button->colour));
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower - 2, i_indent , i_upper); /* Left hand highlight */
-      i_indent++; i_extent--; i_upper--;
-      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_upper, i_extent , i_upper); /* Top highlight */
 
-      XSetForeground(h_display, DefaultGC(h_display, i_screen), i_tint(h_button->colour)); /* Set the foreground colour to lighter tint of the base colour. */
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_lower - 2, i_indent , i_upper);  /* Left hand highlight */
+      i_indent++; i_extent--; i_upper--;
+      XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_upper, i_extent , i_upper);  /* Top highlight */
+
+      XSetForeground(h_display, DefaultGC(h_display, i_screen), i_tint(h_button->colour));  /* Set the foreground colour to lighter tint of the base colour. */
 
       if (h_button->style == 0)
       {
@@ -243,14 +245,15 @@ int i_button_draw(Display *h_display, int x_application_window, int i_screen, st
       }
       else
       {
-         i_offset = h_button->button_position.y + 2 + h_button->button_position.height / 2; /* Find middle of button. */
-         i_upper = i_offset + (h_button->text_font->ascent + h_button->text_font->descent) / 2 - h_button->text_font->descent - 2; /* Find vertical position of text */
+         i_offset = h_button->button_position.y + 2 + h_button->button_position.height / 2;  /* Find middle of button. */
+         i_upper = i_offset + (h_button->text_font->ascent + h_button->text_font->descent) / 2 - h_button->text_font->descent - 2;  /* Find vertical position of text */
       }
       i_lower = i_offset + (i_lower - i_offset + h_button->label_font->ascent + h_button->label_font->descent) / 2 - h_button->label_font->descent;
 
       if (h_button->style == 0)
       {
-         if ((h_button->state)){ /* Is the button pressed? */
+         if ((h_button->state))  /* Is the button pressed? */
+         {
             i_offset--;
             i_upper--;
          }
@@ -260,7 +263,8 @@ int i_button_draw(Display *h_display, int x_application_window, int i_screen, st
       }
       else
       {
-         if ((h_button->state)){ /* Is the button pressed? */
+         if ((h_button->state))  /* Is the button pressed? */
+         {
             i_lower++;
          }
          else {
@@ -270,7 +274,7 @@ int i_button_draw(Display *h_display, int x_application_window, int i_screen, st
       }
 
       if (h_button->style == 0)
-         XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_offset, i_extent , i_offset); /* Horizontal highlight. */
+         XDrawLine(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent , i_offset, i_extent , i_offset);  /* Horizontal highlight. */
 
       /* Set text foreground colour based on the the brightness of the button colour and font. */
       if (((h_button->colour & 0xff) + (h_button->colour >> 8 & 0xff) + (h_button->colour >> 16 & 0xff))  > 384)
@@ -278,62 +282,62 @@ int i_button_draw(Display *h_display, int x_application_window, int i_screen, st
       else
          XSetForeground(h_display, DefaultGC(h_display, i_screen), LIGHT_TEXT);
 
-      XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->text_font->fid); /* Set the text font. */
+      XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->text_font->fid);  /* Set the text font. */
       if (h_button->button_position.width < h_button->button_position.height)
       {
          int i_count;
-         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->text_font, h_button->text, 1)) / 2; /* Find position of the text. */
+         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->text_font, h_button->text, 1)) / 2;  /* Find position of the text. */
          if (strlen(h_button->text) > 1)
             i_upper = i_upper - ((h_button->text_font->ascent ) * (strlen(h_button->text) - 1)) / 2;
 
          for (i_count = 0; i_count < (strlen(h_button->text)); i_count++)
          {
-            XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,&h_button->text[i_count], 1); /* Draw the main text. */
+            XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,&h_button->text[i_count], 1);  /* Draw the main text. */
             i_upper += h_button->text_font->ascent;
          }
       }
       else
       {
-         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->text_font, h_button->text, strlen(h_button->text))) / 2; /* Find position of the text. */
-         XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->text, strlen(h_button->text)); /* Draw the main text. */
+         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->text_font, h_button->text, strlen(h_button->text))) / 2;  /* Find position of the text. */
+         XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->text, strlen(h_button->text));  /* Draw the main text. */
       }
 
-      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->label_colour); /* Draw label text */
+      XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->label_colour);  /* Draw label text */
       if (!strlen(h_button->alternate))
-         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->shifted_colour); /* No alternate function defined so use the alternate function colour for the label */
-      XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->label_font->fid); /* Select the label text font */
-      i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->label_font, h_button->label, strlen(h_button->label))) / 2; /* Find position of the label text */
-      XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_lower, h_button->label, strlen(h_button->label)); /* Draw the label text */
+         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->shifted_colour);  /* No alternate function defined so use the alternate function colour for the label */
+      XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->label_font->fid);  /* Select the label text font */
+      i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->label_font, h_button->label, strlen(h_button->label))) / 2;  /* Find position of the label text */
+      XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_lower, h_button->label, strlen(h_button->label));  /* Draw the label text */
 
       /* Draw function */
       if (strlen(h_button->alternate))
       {
-         XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->function_font->fid); /* Select the function text font */
-         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->shifted_colour); /* Use the function text colour */
+         XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->function_font->fid);  /* Select the function text font */
+         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->shifted_colour);  /* Use the function text colour */
          i_indent = 3 + h_button->button_position.x + (h_button->button_position.width / 2)
             + (XTextWidth(h_button->function_font, h_button->function, strlen(h_button->function)) + XTextWidth(h_button->function_font, h_button->alternate, strlen(h_button->alternate))) / 2
-            - XTextWidth(h_button->function_font, h_button->alternate, strlen(h_button->alternate)); /* Find position of the alternate text. */
+            - XTextWidth(h_button->function_font, h_button->alternate, strlen(h_button->alternate));  /* Find position of the alternate text. */
 #ifdef HP67
-         i_upper = h_button->button_position.y + h_button->button_position.height + h_button->function_font->ascent + 1; /* Draw the function text 1 pixel below button */
+         i_upper = h_button->button_position.y + h_button->button_position.height + h_button->function_font->ascent + 1;  /* Draw the function text 1 pixel below button */
 #else
-         i_upper = h_button->button_position.y - (h_button->function_font->descent + 1); /* Draw the function text 1 pixel above button */
+         i_upper = h_button->button_position.y - (h_button->function_font->descent + 1);  /* Draw the function text 1 pixel above button */
 #endif
-         XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->alternate, strlen(h_button->alternate)); /* Draw the function text */
-         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->function_colour); /* Use the function text colour */
-         i_indent = i_indent - 2 - XTextWidth(h_button->function_font, h_button->function, strlen(h_button->function)); /* Find position of the function text. */
+         XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->alternate, strlen(h_button->alternate));  /* Draw the function text */
+         XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->function_colour);  /* Use the function text colour */
+         i_indent = i_indent - 2 - XTextWidth(h_button->function_font, h_button->function, strlen(h_button->function));  /* Find position of the function text. */
       }
       else
       {
          XSetForeground(h_display, DefaultGC(h_display, i_screen), h_button->function_colour); /* Use the function text colour */
          XSetFont(h_display, DefaultGC(h_display, i_screen), h_button->function_font->fid); /* Select the function text font */
-         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->function_font, h_button->function, strlen(h_button->function))) / 2; /* Find position of the function text. */
+         i_indent = 1 + h_button->button_position.x + (h_button->button_position.width - XTextWidth(h_button->function_font, h_button->function, strlen(h_button->function))) / 2;  /* Find position of the function text. */
 #ifdef HP67
-         i_upper = h_button->button_position.y + h_button->button_position.height + h_button->function_font->ascent + 1; /* Draw the function text 1 pixel below button */
+         i_upper = h_button->button_position.y + h_button->button_position.height + h_button->function_font->ascent + 1;  /* Draw the function text 1 pixel below button */
 #else
-         i_upper = h_button->button_position.y - (h_button->function_font->descent + 1); /* Draw the function text 1 pixel above button */
+         i_upper = h_button->button_position.y - (h_button->function_font->descent + 1);  /* Draw the function text 1 pixel above button */
 #endif
       }
-      XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->function, strlen(h_button->function)); /* Draw the function text */
+      XDrawString(h_display, x_application_window, DefaultGC(h_display, i_screen), i_indent, i_upper ,h_button->function, strlen(h_button->function));  /* Draw the function text */
 
    }
    return(True);

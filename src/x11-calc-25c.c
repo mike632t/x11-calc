@@ -36,8 +36,8 @@
  * 23 Jan 22         - Changed the colour of the numeric keys - MT
  * 12 Feb 22         - Updated layout and separated the initialisation code
  *                     for buttons and switches into two functions - MT
- * 21 Oct 23         - Updated switch parameters to accomodate a 3 position
- *                     switch - MT
+ * 21 Oct 23         - Updated  switch parameters to accommodate 3 position
+ *                     switches - MT
  *
  */
 

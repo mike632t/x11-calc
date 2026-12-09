@@ -33,8 +33,8 @@
  * 17 Dec 22         - Found another (0-352 changed  to 'data -> c') - MT
  * 20 Dec 22         - Added switch to control printer mode - MT
  * 24 Dec 22         - Made space for the third switch position - MT
- * 21 Oct 23         - Updated switch parameters to accomodate a 3 position
- *                     switch - MT
+ * 21 Oct 23         - Updated  switch parameters to accommodate 3 position
+ *                     switches - MT
  * 23 Oct 23         - Added a 3 position switch to select print mode - MT
  * 26 Oct 23         - Fixed switch labels - MT
  * 04 Nov 23         - Updated switch labels - MT

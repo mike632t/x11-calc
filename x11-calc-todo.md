@@ -7,11 +7,11 @@
 
 - [ ] Allow windows to be resized or maximized
 
-   - Draw calculator in the middle of the window
+   -  Draw calculator in the middle of the window
 
-   - Use a different background for the window to the calculator
+   -  Use a different background for the window to the calculator
 
-   - Resize to fit height or width (retaining aspect ratio)
+   -  Resize to fit height or width (retaining aspect ratio)
 
 - [ ] Allow user to resize the window at runtime.
 

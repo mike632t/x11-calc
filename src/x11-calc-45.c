@@ -26,8 +26,8 @@
  *                     for buttons and switches into two functions - MT
  * 27 Nov 22         - Specify button style when creating buttons (the code
  *                     to handle a 'flat' button was there all along!) - MT
- * 21 Oct 23         - Updated switch parameters to accomodate a 3 position
- *                     switch - MT
+ * 21 Oct 23         - Updated  switch parameters to accommodate 3 position
+ *                     switches - MT
  * 03 Mar 24         - Updated font sizes for new fonts - MT
  * 04 May 24         - Do not define unused switches - MT
  * 20 May 25         - Tidied up data structure definitions - MT

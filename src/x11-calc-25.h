@@ -18,7 +18,7 @@
  * You  should have received a copy of the GNU General Public License  along
  * with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
- * 09 Mar 14         - Initial verson - MEJT
+ * 09 Mar 14         - Initial version - MT
  * 06 Oct 21         - Corrected number of registers - MT
  * 12 Oct 21         - Removed Title and replaced with model number - MT
  *                   - Added macro definition for continuous memory - MT

@@ -42,7 +42,6 @@
  *
  */
 
-
 extern const char *h_err_file_exists;
 extern const char *h_err_confirm_file_replace;
 extern const char *h_err_creating_file;
