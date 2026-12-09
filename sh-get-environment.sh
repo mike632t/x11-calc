@@ -38,6 +38,7 @@
 #  20 Dec 25            - Updated window manager list to include xfwm4 - MT
 #  16 Jan 26            - If cinnamon is running then the window manager is
 #                         muffin - MT
+#  08 Dec 26            - Check for GTK development libraries - MT
 #
 
 #
@@ -376,6 +377,32 @@ if [ -n "$_matches" ]; then
    echo "Compiler: `lower $_matches`"
 else
    echo "Compiler: none"
+fi
+
+# GTK
+_matches=""
+for _option in gtk+-2.0 gtk+-3.0 gtk4; do
+   _version=`pkg-config --modversion "$_option" 2>/dev/null`
+   if [ -n "$_version" ]; then
+      case "$_option" in
+         gtk+-2.0) _name="gtk2" ;;
+         gtk+-3.0) _name="gtk3" ;;
+         gtk4)     _name="gtk4" ;;
+      esac
+      _version="$_name $_version"
+      case ",$_matches," in
+         *,"$_version",*) ;;
+         *)
+            [ -n "$_matches" ] && _matches="$_matches, $_version" || _matches="$_version"
+            ;;
+      esac
+   fi
+done
+echo ""
+if [ -n "$_matches" ]; then
+   echo "GTK: $_matches"
+else
+   echo "GTK: none"
 fi
 echo ""
 
