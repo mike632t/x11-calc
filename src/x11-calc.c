@@ -475,6 +475,9 @@
  *                     modify the key code passed to the emulator, allowing
  *                     users to access the HP45's timer mode by clicking on
  *                     RCL, then pressing Ctrl and clicking on ENTER - MT
+ * 06 Dec 26   0.27  - Keeping  track of mouse and keyboard button  presses
+ *                     separately allows two keys to be pressed at the same
+ *                     time - MT
  *
  *
  * To Do             - Parse command line in a separate routine.
@@ -487,9 +490,9 @@
  */
 
 #define  NAME           "x11-calc"
-#define  VERSION        "0.26"
-#define  BUILD          "0252"
-#define  DATE           "21 mar 26"
+#define  VERSION        "0.27"
+#define  BUILD          "0253"
+#define  DATE           "06 Dec 26"
 #define  AUTHOR         "MT"
 
 #define  DEBUG
@@ -650,7 +653,8 @@ int main(int argc, char *argv[])
    XRectangle o_window_geometry;
 
    struct obutton *h_button[BUTTONS];  /* Array to hold pointers to buttons */
-   struct obutton *h_pressed = NULL;
+   struct obutton *h_mouse_pressed = NULL;  /* Pointer to active mouse button */
+   struct obutton *h_key_pressed = NULL;    /* Pointer to active keyboard button */
    struct odisplay *h_display;         /* Pointer to display structure */
    oprocessor *h_processor;
 
@@ -1235,13 +1239,21 @@ int main(int argc, char *argv[])
          switch (x_event.type)
          {
          case FocusOut:
-            if (!(h_pressed == NULL))
+            if (h_mouse_pressed != NULL)  /* Release any active mouse button on focus loss */
             {
-               h_pressed->state = False;
-               i_button_draw(x_display, x_buffer, i_screen, h_pressed);
-               h_processor->keypressed = False;  /* Don't clear the status bit here!! */
+               h_mouse_pressed->state = False;
+               i_button_draw(x_display, x_buffer, i_screen, h_mouse_pressed);
+               h_mouse_pressed = NULL;
             }
+            if (h_key_pressed != NULL)  /* Release any active keyboard key on focus loss */
+            {
+               h_key_pressed->state = False;
+               i_button_draw(x_display, x_buffer, i_screen, h_key_pressed);
+               h_key_pressed = NULL;
+            }
+            h_processor->keypressed = False;  /* Don't clear the status bit here!! */
             break;
+
          case SelectionRequest:
             x_request = &x_event.xselectionrequest;         /* Get pointer to request event detail */
 
@@ -1265,6 +1277,7 @@ int main(int argc, char *argv[])
             XSendEvent(x_display, x_request->requestor, False, 0, (XEvent*)&x_selection);  /* Send reply */
             XFlush(x_display);  /* Flush output */
             break;
+
          case KeyPress :
             if (!((x_event.xkey.state & KeyboardMask) & ~(h_keyboard->NumLockMask | ShiftMask | ControlMask)))  /* Guard against invalid modifiers */
             {
@@ -1313,16 +1326,18 @@ int main(int argc, char *argv[])
                   int i_count;
                   for (i_count = 0; i_count < BUTTONS; i_count++)
                   {
-                     h_pressed = h_button_key_pressed(h_button[i_count], h_keyboard->key);
-                     if (h_pressed != NULL)
+                     h_key_pressed = h_button_key_pressed(h_button[i_count], h_keyboard->key);
+                     if (h_key_pressed != NULL)
                      {
-                        h_pressed->state = True;
-                        i_button_draw(x_display, x_buffer, i_screen, h_pressed);
-                        h_processor->code = h_pressed->index;
+                        h_key_pressed->state = True;
+                        i_button_draw(x_display, x_buffer, i_screen, h_key_pressed);
+                        h_processor->code = h_key_pressed->index;
                         h_processor->keypressed = True;
 #if !defined(SWITCHES)
-                        h_processor->enabled = True;  /* Any key press will wake up the processor */
-                        h_processor->sleep = False;
+                        if (h_key_pressed->index == 00030)
+                           h_processor->enabled = True;  /* Only ON wakes processor from power-off */
+                        if (h_processor->enabled)
+                           h_processor->sleep = False;   /* Any key wakes processor from sleep */
 #endif
                         break;
                      }
@@ -1330,22 +1345,23 @@ int main(int argc, char *argv[])
                }
             }
             break;
+
          case KeyRelease :
             if (!((x_event.xkey.state & KeyboardMask) & ~(h_keyboard->NumLockMask | ShiftMask)))  /* Note - Ignores control keys here */
             {
                v_key_released(h_keyboard, x_display, &x_event.xkey, b_numlock);
                if (h_keyboard->key == (XK_BackSpace & 0x1f)) h_keyboard->key = XK_Escape & 0x1f;  /* Map backspace to escape */
-               if (h_pressed != NULL)
+               if (h_key_pressed != NULL && h_keyboard->key == h_key_pressed->key)
                {
-                  if (h_keyboard->key == h_pressed->key)
-                  {
-                     h_pressed->state = False;
-                     i_button_draw(x_display, x_buffer, i_screen, h_pressed);
+                  h_key_pressed->state = False;
+                  i_button_draw(x_display, x_buffer, i_screen, h_key_pressed);
+                  h_key_pressed = NULL;
+                  if (h_mouse_pressed == NULL)  /* Keep keypressed asserted if mouse still held */
                      h_processor->keypressed = False;  /* Don't clear the status bit here!! */
-                  }
                }
             }
             break;
+
          case ButtonPress :
 #if defined(__x86_64__) || defined(__amd64__) || defined(__aarch64__) || defined(__arm64__)
             i_value = 8 + i_scale;
@@ -1357,26 +1373,29 @@ int main(int argc, char *argv[])
                int i_count;
                for (i_count = 0; i_count < sizeof(h_button) / sizeof(*h_button); i_count++)
                {
-                  h_pressed = h_button_pressed(h_button[i_count], x_event.xbutton.x, x_event.xbutton.y);
-                  if (!(h_pressed == NULL))
+                  h_mouse_pressed = h_button_pressed(h_button[i_count], x_event.xbutton.x, x_event.xbutton.y);
+                  if (!(h_mouse_pressed == NULL))
                   {
-                     h_pressed->state = True;
-                     i_button_draw(x_display, x_buffer, i_screen, h_pressed);
-                     h_processor->code = h_pressed->index;
+                     h_mouse_pressed->state = True;
+                     i_button_draw(x_display, x_buffer, i_screen, h_mouse_pressed);
+                     if (h_processor->enabled || h_key_pressed == NULL)  /* Don't update processor code if key is pending */
+                        h_processor->code = h_mouse_pressed->index;
 #if defined(HP45)
                      if (x_event.xkey.state & ControlMask)  /* Check to see if Ctrl key is pressed */
                         if (h_processor->code == 076) h_processor->code = 074;  /* Modify processor code for the enter key if it is - allowing the user to invoke the HP45 timer */
 #endif
                      h_processor->keypressed = True;
 #if !defined(SWITCHES)
-                     h_processor->enabled = True;  /* Any key press will wake up the processor */
-                     h_processor->sleep = False;
+                     if (h_mouse_pressed->index == 00030)
+                        h_processor->enabled = True;  /* Only ON wakes processor from power-off */
+                     if (h_processor->enabled)
+                        h_processor->sleep = False;   /* Any click wakes processor from light sleep */
 #endif
                      break;
                   }
                }
 #if defined(SWITCHES)
-               if (h_pressed == NULL)  /* It wasn't a button that was pressed check the switches */
+               if (h_mouse_pressed == NULL)  /* It wasn't a button that was pressed check the switches */
                {
                   if (!(h_switch_pressed(h_switch[0], x_event.xbutton.x, x_event.xbutton.y) == NULL))
                   {
@@ -1410,7 +1429,7 @@ int main(int argc, char *argv[])
                         case 3:
                         case 1:
                            h_processor->print = NORMAL;
-                           break;XSetSelectionOwner(x_display, x_clipboard, x_window, CurrentTime);  /* claim CLIPBOARD ownership */
+                           break;
                         case 2:
                            h_processor->print = TRACE;
                            break;
@@ -1441,70 +1460,64 @@ int main(int argc, char *argv[])
 #endif
             }
             break;
+
          case ButtonRelease :
 #if defined(__x86_64__) || defined(__amd64__) || defined(__aarch64__) || defined(__arm64__)
             i_value = 8 + i_scale;
             x_event.xbutton.x = (x_event.xbutton.x * 8 + i_value / 2) / i_value;  /* Scale both coordinates with rounding */
             x_event.xbutton.y = (x_event.xbutton.y * 8 + i_value / 2) / i_value;
 #endif
-            switch (x_event.xbutton.button)
+            if (x_event.xbutton.button == Button1)
             {
-               case Button1:
+               if (!(h_mouse_pressed == NULL))
                {
-                  if (!(h_pressed == NULL))
-                  {
-                     h_pressed->state = False;
-                     i_button_draw(x_display, x_buffer, i_screen, h_pressed);
+                  h_mouse_pressed->state = False;
+                  i_button_draw(x_display, x_buffer, i_screen, h_mouse_pressed);
+                  if (h_key_pressed == NULL)  /* Keep keypressed asserted if key still held */
                      h_processor->keypressed = False;  /* Don't clear the status bit here!! */
-                  }
-#if defined(SWITCHES)
-                  if (h_pressed == NULL)  /* It wasn't a button that was released so check the switches */
-                     if (!(h_switch_pressed(h_switch[0], x_event.xbutton.x, x_event.xbutton.y) == NULL))
-                        i_delay = -1;  /* Decrement delay timer if switch is held down */
-#endif
+                  h_mouse_pressed = NULL;
                }
-               break;
-
+#if defined(SWITCHES)
+               else  /* It wasn't a button that was released so check the switches */
+                  if (!(h_switch_pressed(h_switch[0], x_event.xbutton.x, x_event.xbutton.y) == NULL))
+                     i_delay = -1;  /* Decrement delay timer if switch is held down */
+#endif
+            }
 #if defined(__GTK__)  /* Don't attempt to load/save if GTK isn't available */
 #if defined(CONTINIOUS) || defined(HP67)
-               case Button3:  /* Right mouse button */
+            if (x_event.xbutton.button == Button3)  /* Right mouse button */
+            {
 #if defined(HP67)
-               {
-                  h_processor->crc[CARD] = True;               /* Clear at motor start & stop - KJC */
-                  h_processor->flags[DISPLAY_ENABLE] = False;  /* Disable display while reading card - KJC */
-               }
+               h_processor->crc[CARD] = True;               /* Clear at motor start & stop - KJC */
+               h_processor->flags[DISPLAY_ENABLE] = False;  /* Disable display while reading card - KJC */
 #else
-               {
-                  if (h_processor->mode)
-                     v_load_state(h_processor);  /* Load saved state (resets calculator unless cancelled) */
-                  else
-                     v_save_state(h_processor);  /* Save current state */
-                  b_run = True;
-                  while (XPending(x_display))
-                     XNextEvent(x_display, &x_event);  /* Clear the event queue */
-               }
+               if (h_processor->mode)
+                  v_load_state(h_processor);  /* Load saved state (resets calculator unless cancelled) */
+               else
+                  v_save_state(h_processor);  /* Save current state */
+               b_run = True;
+               while (XPending(x_display))
+                  XNextEvent(x_display, &x_event);  /* Clear the event queue */
 #endif
+            }
 #endif
-               break;
 #endif
 #if defined(__x86_64__) || defined(__amd64__) || defined(__aarch64__) || defined(__arm64__)
 #if !defined(__apple__)  /* No support for mouse wheel on XQuartz */
-               case Button4:  /* Mouse wheel buttons */
-               case Button5:
+            if ((x_event.xbutton.button == Button4) || (x_event.xbutton.button == Button5))  /* Mouse wheel buttons */
+            {
+               if (x_event.xkey.state & ControlMask)  /* Ignore mouse wheel events unless Ctrl key is pressed */
                {
-                  if (x_event.xkey.state & ControlMask)  /* Ignore mouse wheel events unless Ctrl key is pressed */
-                  {
-                     if (x_event.xbutton.button == Button5)
-                        i_scale = v_zoom_out(x_display, x_window, h_size_hint, &o_window_position, i_scale);
-                     else
-                        i_scale = v_zoom_in(x_display, x_window, h_size_hint, &o_window_position, i_scale);
-                  }
+                  if (x_event.xbutton.button == Button5)
+                     i_scale = v_zoom_out(x_display, x_window, h_size_hint, &o_window_position, i_scale);
+                  else
+                     i_scale = v_zoom_in(x_display, x_window, h_size_hint, &o_window_position, i_scale);
                }
-               break;
-#endif
-#endif
             }
+#endif
+#endif
             break;
+
          case Expose :  /* Draw or redraw the window */
             {
                int i_count;
