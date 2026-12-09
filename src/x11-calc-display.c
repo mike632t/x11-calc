@@ -110,12 +110,15 @@
  * 11 Jan 26         - Fixed issues with copying text (display masks parsed
  *                     correctly on voyager models) - MT
  * 15 Mar 26         - Copy now includes commas for voyager models - MT
+ * 06 Dec 26         - Do not display labels unless they are enabled (stops
+ *                     GRAD erasing RAD - MT
+ *                   - Fixed annunciator mapping for HP10C - MT
  *
  */
 
 #define NAME           "x11-calc-display"
-#define BUILD          "0053"
-#define DATE           "15 Mar 26"
+#define BUILD          "0055"
+#define DATE           "06 Dec 26"
 #define AUTHOR         "MT"
 
 #include <errno.h>     /* errno */
@@ -283,7 +286,7 @@ int i_display_draw(Display *x_display, int x_application_window, int i_screen, s
 
 #if defined(HP10c) || defined(HP11c) || defined(HP12c) || defined(HP15c) || defined(HP16c)
    for (i_count = 0; i_count < INDECATORS; i_count++)
-      if (!(h_display->label[i_count] == NULL)) i_label_draw(x_display, x_application_window, i_screen, h_display->label[i_count]);
+      if (!(h_display->label[i_count] == NULL) && h_display->label[i_count]->state) i_label_draw(x_display, x_application_window, i_screen, h_display->label[i_count]);
 #endif
 
   return (True);
@@ -574,14 +577,15 @@ int i_display_update(struct odisplay *h_display, oprocessor *h_processor)
 
    if (h_processor->flags[DISPLAY_ENABLE] && h_processor->enabled)
    {
-      h_display->label[0]->state = False;                                     /* USER - not used */
-      h_display->label[1]->state = (h_processor->mem[10]->nibble[13] & 0x4);  /* f */
-      h_display->label[2]->state = False;                                     /* g - not used */
-      h_display->label[3]->state = (h_processor->mem[9]->nibble[2] & 0x1);    /* RAD */
-      h_display->label[4]->state = (h_processor->mem[9]->nibble[1] & 0x4);    /* GRAD */
-      h_display->label[5]->state = False;                                     /* D.MY - not used */
-      h_display->label[6]->state = False;                                     /* C - not used */
-      h_display->label[7]->state = (h_processor->mem[9]->nibble[4] & 0x4);    /* PRGM */
+      h_display->label[0]->state = (h_processor->mem[10]->nibble[12] & 0x4); /* USER  */
+      h_display->label[1]->state = (h_processor->mem[10]->nibble[13] & 0x4); /* f     */
+      h_display->label[2]->state = (h_processor->mem[10]->nibble[4]  & 0x4); /* g     */
+      h_display->label[3]->state = (h_processor->mem[9]->nibble[2]   & 0x1); /* RAD   */
+      h_display->label[4]->state = (h_processor->mem[9]->nibble[1]   & 0x4); /* GRAD  */
+      h_display->label[5]->state = (h_processor->mem[9]->nibble[03]  & 0x4); /* D.MY  */
+      h_display->label[6]->state = (h_processor->mem[10]->nibble[5]  & 0x1); /* C     */
+      h_display->label[7]->state = (h_processor->mem[9]->nibble[4]   & 0x4); /* PRGM  */
+
    }
 #else
    static int i_map [DIGITS][9][3] =
