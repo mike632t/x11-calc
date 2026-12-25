@@ -232,19 +232,19 @@ following packages must be installed.
 
    - Gentoo   : gcc make libc6-dev libx11-dev font-misc-misc [x11-libs/gtk+]
 
-   - MacOS    : [Xcode](https://developer.apple.com/xcode/) [Xquartz](https://www.xquartz.org/)
+   - MacOS    : [Xcode](https://developer.apple.com/xcode/) [Xquartz](https://www.xquartz.org/) [gtk+3]
 
    - Mint     : gcc | clang | tcc make libc6-dev libx11-dev xfonts-base [libgtk-3-dev | libgtk2.0-dev]
 
-   - NetBSD   : clang | gcc pmake
+   - NetBSD   : clang | gcc pmake [gtk3+]
 
-   - SUSE     : gcc | clang make libX11-devel
+   - SUSE     : gcc | clang make libX11-devel [gtk3-devel]
 
    - Solaris 10 : SUNWgcc SUNWgccruntime SUNWtoo SUNWhea SUNWxwhl SUNWgmake
 
    - Ubuntu : gcc | clang make libc6-dev libx11-dev xfonts-base [libgtk-3-dev]
 
-   - Windows 11 + WSL2 : gcc make libc6-dev libx11-dev xfonts-base
+   - Windows 11 + WSL2 : gcc make libc6-dev libx11-dev xfonts-base [libgtk-3-dev]
 
 When all the prerequisites are available, you should be able to compile the
 application using make (or gmake).
@@ -416,7 +416,7 @@ can be obtained from the 'legacy' branch.
 
    - Fedora 42, gcc 15.2.1 | clang 20.1.8, x86_64  (0.19.0195)
 
-   - Fedora 43, gcc 15.2.1 | clang 21.1.5, x86_64
+   - Fedora 43, gcc 15.2.1 | clang 21.1.5, x86_64  (0.26.0252)
 
    - FreeBSD 14.0, clang 16.0.6, x86_64  (0.19.0195)
 
