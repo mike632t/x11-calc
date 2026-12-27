@@ -88,6 +88,8 @@
 #                            steps - MT
 #                          - Removed  redundant loop in expand() and  fixed
 #                            several other minor formatting issues- MT
+#  26 Dec 26      (0040)   - Fixed issues with HP34C program storage (it is
+#                            not contiguous) - MT
 #
 #  To Do                   - Remove empty entries from lookup tables.
 #                          - Add lookup tables for HP10C, HP11C, and HP38C.
@@ -921,7 +923,9 @@ try:
           _char = _get_char(_file)  # Read ahead
 
         if _model == "34c" and not _all:  # Check actual program length specified in memory
-          _steps = min(_size, ((30 - _bytes[0xdf]) * 7) + (6 - (_bytes[0xde] % 7)))
+          _steps = min(_size, ((30 - _bytes[0xdf]) * 7) + (_bytes[0xde] % 7))
+          if _steps > 105:
+            _steps -= 7
 
         _bytes = _bytes[_offset : _offset + _size + 1]
 
@@ -941,7 +945,9 @@ try:
 
         for _step in range(_begin, _begin + _steps - _start):
           if _model == "33c" and ((_step) % 7 == 0): _step = _step - 7
+          if _model == "34c" and _step > 105: _step = _step + 7
           _byte = _bytes[_step]
+
           if _all or not _last == _byte == 0: # Don"t display unused program steps by default
             #_buffer += " (%02x) " % (_bytes[_step]) # Display byte as hex - useful when debugging
             _buffer += _formats[_format]["addr"] + _expand("  " + _addr % (_count + _start) + _keystrokes[_model][_byte] + "  ") + _formats[_format][""]
