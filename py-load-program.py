@@ -52,6 +52,9 @@
 #                          - Program size saved correctly for HP34C - MT
 #             0.5          - Added support for HP67 - MT
 #                 (0014)   - Now saves programs as '.dat' files - MT
+#  26 Dev 26               - Added some more aliases - MT
+#                 (0016)   - Fixed issues with HP34C program storage (it is
+#                            not contiguous) - MT
 #
 #  To Do                   -
 #
@@ -152,7 +155,10 @@ _substitutions = {
   "aliases": [
     {"x^2"     : "x 2"},
     {"x^2"     : "x2"},
+    {"x^2"     : "X^2"},
     {"e^X"     : "ex"},
+    {"e^X"     : "E^X"},
+    {"y^x"     : "Y^X"},
     {"X<=Y?"   : "x<=y"},
     {"X>=Y?"   : "x>=y"},
     {"X!=Y?"   : "x<>y"},
@@ -166,6 +172,8 @@ _substitutions = {
     {"X<0?"    : "x<0"},
     {"X>0?"    : "x>0"},
     {"X=0?"    : "x=0"},
+    {"X-i"     : "x<>i"},
+    {"X-(i)"   : "x<>(i)"},
     {"ENTER"   : "Enter"},
     {"ENTER"   : "Enter^"},
     {"ENTER"   : "ENTER^"},
@@ -175,12 +183,15 @@ _substitutions = {
     {"GTO"     : "Goto"},
     {"GSB"     : "Go Sub"},
     {"GSB"     : "Gosub"},
+    {"LASTx"   : "Lastx"},
     {"LASTx"   : "Last x"},
+    {"R dn"    : "ROLL"},
     {"R dn"    : "Rv"},
     {"R dn"    : "Round Down"},
     {"R dn"    : "Roll Down"},
     {"R up"    : "R^"},
     {"R up"    : "Roll Up"},
+    {"CLx    " : "Clx"},
     {"CLR PRG" : "Clr Prg"},
     {"CLR PRG" : "Clear Prgm"},
     {"CLR PRG" : "Clear Program"},
@@ -199,11 +210,17 @@ _substitutions = {
     {"CLR E"   : "CLEAR SIGMA"},
     {"CLR ALL" : "Clear All"},
     {"RTN"     : "Return"},
+    {"R->P"    : "->P"},
+    {"P->R"    : "->R"},
+    {"1/x"     : "1/X"},
     {"SQRT"    : "Sqrt"},
     {"SQRT"    : "Square Root"},
     {"SIN"     : "Sin"},
     {"COS"     : "Cos"},
     {"TAN"     : "Tan"},
+    {"SIN-1"   : "Asin"},
+    {"COS-1"   : "Acos"},
+    {"TAN-1"   : "Atan"},
     {"SIN-1"   : "Arcsin"},
     {"COS-1"   : "Arccos"},
     {"TAN-1"   : "Arctan"},
@@ -721,6 +738,7 @@ def _parse_line(_line, _lookup):
         if _step is not None:
           _abort("invalid operation at step " + format(_step, "02d") + " '" + _rest + "'")
         else:
+          print (_step)
           _abort("invalid operation '" + _rest + "'")
       if _verbose:
         sys.stdout.write(_line + "\n")
@@ -806,9 +824,14 @@ def _assemble(_path, _model=None):
 
   _memory = _init(_model)  # Initialize the model-specific hardware memory buffer
   if _model == "34c" and _program:  # Set HP-34C end-of-program pointer
-    _steps = max(_program.keys()) + 1
-    _memory[0xde] = 7 - (_steps % 7)
-    _memory[0xdf] = 30 - ((_steps - 1) // 7)
+    _max_step = max(_program.keys())
+    if _max_step > 105:
+      _prg_size = _max_step + 7
+    else:
+      _prg_size = _max_step
+    _memory[0xde] = _prg_size % 7
+    _memory[0xdf] = 30 - (_prg_size // 7)
+
 
   for _step in range(1, _size + 1):  # Map logical steps (1..size) into program memory
     _opcode = _program.get(_step, 0x00)
@@ -820,10 +843,11 @@ def _assemble(_path, _model=None):
       _memory[_offset + _index] = _opcode
     elif _reverse:
       if _model == "34c":
-       _memory[_offset + _size - _step] = _opcode
+        _target = _step + (7 if _step > 105 else 0)
+        if _target <= _size:
+          _memory[_offset + _size - _target] = _opcode
       else:
-       _memory[_offset + _size - (_step - 1)] = _opcode
-
+        _memory[_offset + _size - (_step - 1)] = _opcode
     else:
       _memory[_offset + (_step - 1)] = _opcode
 
